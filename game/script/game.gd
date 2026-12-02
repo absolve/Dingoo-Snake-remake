@@ -29,6 +29,8 @@ var move_interval := 0.16
 var level_index := 0
 
 var _accum := 0.0
+var _hint_key := ""
+var _hint_args: Array = []
 
 @onready var snake: Snake = $Snake
 @onready var score_label: Label = $HUD/Root/Score
@@ -48,10 +50,26 @@ func _ready() -> void:
 
 	GameState.score_changed.connect(_on_score_changed)
 	GameState.lives_changed.connect(_on_lives_changed)
+	I18n.language_changed.connect(_on_language_changed)
 	GameState.reset()
 
-	load_level(0)
+	load_level(GameState.level_index)
 	_enter_ready()
+	_on_score_changed(GameState.score)
+	_on_lives_changed(GameState.lives)
+
+
+## 统一收口 HUD 提示文案，切换语言时能按 key 重新取一次
+func _set_hint(key: String, args: Array = []) -> void:
+	_hint_key = key
+	_hint_args = args
+	hint_label.text = "" if key == "" else I18n.t(key, args)
+
+
+func _on_language_changed(_lang: String) -> void:
+	_set_hint(_hint_key, _hint_args)
+	_on_score_changed(GameState.score)
+	_on_lives_changed(GameState.lives)
 
 
 func _process(delta: float) -> void:
@@ -136,7 +154,7 @@ func _enter_ready() -> void:
 	GameState.state = GameState.State.READY
 	_accum = 0.0
 	snake.visible = false
-	hint_label.text = "SPACE - START"
+	_set_hint("game.hint_start")
 
 
 func _start_round() -> void:
@@ -148,7 +166,7 @@ func _start_round() -> void:
 	snake.position = board_origin
 	snake.setup(start, Vector2i(0, -1), cell)
 	GameState.state = GameState.State.PLAYING
-	hint_label.text = ""
+	_set_hint("")
 	_accum = 0.0
 
 
@@ -181,17 +199,17 @@ func _is_solid(x: int, y: int) -> bool:
 
 func _restart_match() -> void:
 	GameState.reset()
-	load_level(0)
+	load_level(level_index)
 	_start_round()
 
 
 func _toggle_pause() -> void:
 	if GameState.state == GameState.State.PLAYING:
 		GameState.state = GameState.State.PAUSED
-		hint_label.text = "PAUSED - ESC TO RESUME"
+		_set_hint("game.hint_paused")
 	elif GameState.state == GameState.State.PAUSED:
 		GameState.state = GameState.State.PLAYING
-		hint_label.text = ""
+		_set_hint("")
 
 
 func _step() -> void:
@@ -231,19 +249,24 @@ func _on_crash() -> void:
 
 	if GameState.lives <= 0:
 		GameState.state = GameState.State.GAME_OVER
-		hint_label.text = "GAME OVER - SPACE TO RESTART"
+		# 原版在死亡时就判高分（FUN_80a02ec0 插入排序，返回 1 表示进榜）
+		var rank := HigScore.submit(GameState.score, level_index + 1)
+		if rank >= 0:
+			_set_hint("game.new_record", [rank + 1])
+		else:
+			_set_hint("game.hint_gameover")
 		SfxManage.play("dingoofail")
 	else:
 		GameState.state = GameState.State.READY
-		hint_label.text = "SPACE - CONTINUE"
+		_set_hint("game.hint_continue")
 
 
 func _on_score_changed(value: int) -> void:
-	score_label.text = "SCORE %d" % value
+	score_label.text = I18n.t("hud.score", [value])
 
 
 func _on_lives_changed(value: int) -> void:
-	lives_label.text = "LIVES %d" % value
+	lives_label.text = I18n.t("hud.lives", [value])
 
 
 func _draw() -> void:

@@ -1,0 +1,65 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://script/highscore.gd" id="1_highscore"]
+[ext_resource type="ShaderMaterial" path="res://shaders/dingoo_bg_material.tres" id="2_bgmat"]
+
+[node name="Highscore" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_highscore")
+
+[node name="Bg" type="ColorRect" parent="."]
+material = ExtResource("2_bgmat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Panel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 30
+text = "HIGH SCORES"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="Center/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 42
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="Empty" type="Label" parent="Center/Panel"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.45, 0.52, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Center/Panel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.52, 0.48, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+horizontal_alignment = 1

@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/dingoo_bg.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/sprite/dingoo02.png" id="2_mark"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/watermark_tex = ExtResource("2_mark")
+shader_parameter/base_color = Color(0.322, 0.333, 0.518, 1)
+shader_parameter/mark_color = Color(0.353, 0.38, 0.518, 1)
+shader_parameter/mark_alpha = 1.0
+shader_parameter/viewport_px = Vector2(640, 480)
+shader_parameter/tile_px = Vector2(174, 88)
+shader_parameter/mark_px = Vector2(102, 48)
+shader_parameter/angle_deg = -10.0
+shader_parameter/speed_px = 6.0
+shader_parameter/drift = Vector2(1, 0.45)

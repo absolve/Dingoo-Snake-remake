@@ -13,6 +13,8 @@ var score := 0
 var best := 0
 var lives := START_LIVES
 var state := State.READY
+## 选关页选中的关卡（0 起，对应原版 Map 1–5）；游戏场景从这里读入口关卡
+var level_index := 0
 
 
 func reset() -> void:

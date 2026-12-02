@@ -1,0 +1,36 @@
+keys,en,zh
+title.name,DINGOO SNAKE,DINGOO SNAKE
+title.subtitle,Dingoo A320 Remake,丁果 A320 重制版
+menu.exit,EXIT,退出游戏
+menu.start,START GAME,开始游戏
+menu.about,ABOUT,关于
+menu.help,HELP,帮助
+menu.sound_on,SOUND : ON,声音：开
+menu.sound_off,SOUND : OFF,声音：关
+menu.ranking,RANKING,排行榜
+menu.highscore,HIGH SCORES,高分榜
+menu.language,Language: %s (L),语言：%s（L）
+menu.quit,QUIT,退出
+menu.hint,Up/Down select · Space confirm · L language,↑↓ 选择 · 空格确认 · L 切语言
+menu.best,BEST %d,最高分 %d
+select.level,Map %d,Map %d
+select.hint,Up/Down select · Space start · B back,↑↓ 选关 · 空格开始 · B 返回
+about.hint,Press any key to return,按任意键返回
+help.hint,Up/Down page · B back,↑↓ 翻页 · B 返回
+hud.score,SCORE %d,分数 %d
+hud.lives,LIVES %d,命 %d
+game.hint_start,SPACE - START,空格开始
+game.hint_paused,PAUSED - ESC TO RESUME,已暂停 · Esc 继续
+game.hint_continue,SPACE - CONTINUE,空格继续
+game.hint_gameover,DEAD - SPACE TO RESTART,撞死了 · 空格重来
+game.new_record,NEW RECORD - RANK %d,新纪录 · 第 %d 名
+footer.credit,Godot 4.7 remake · research & study only,Godot 4.7 重制 · 仅供学习研究
+footer.copyright,© 2008 Dingoo Games,© 2008 Dingoo Games
+highscore.title,HIGH SCORES,高分榜
+highscore.col_rank,RANK,名次
+highscore.col_score,SCORE,分数
+highscore.col_level,LEVEL,关卡
+highscore.empty,----------,----------
+highscore.new_record,NEW,新
+highscore.none,No records yet - play a round first,还没有记录，先玩一局吧
+highscore.back,Esc or B back to title,Esc 或 B 返回标题

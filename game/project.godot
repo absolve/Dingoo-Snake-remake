@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; 由脚本生成，建议之后用编辑器 UI 修改，因为部分参数含义不直观。
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -16,6 +21,9 @@ GameState="*res://autoload/game_state.gd"
 MapData="*res://autoload/map_data.gd"
 Settings="*res://autoload/settings.gd"
 SfxManage="*res://autoload/sfx_manage.gd"
+HigScore="*res://autoload/hiscore.gd"
+I18n="*res://autoload/i18n.gd"
+Transition="*res://autoload/transition.gd"
 
 [display]
 
@@ -25,7 +33,7 @@ window/stretch/mode="viewport"
 
 [gui]
 
-theme/custom_font=""
+theme/custom="res://font/ui_theme.tres"
 
 [input]
 
@@ -74,6 +82,12 @@ restart={
 2d_physics/layer_1="player"
 2d_physics/layer_2="item"
 2d_physics/layer_3="wall"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://lang/lang.en.translation", "res://lang/lang.zh.translation")
+locale/fallback="zh"
+locale/test="zh"
 
 [rendering]
 

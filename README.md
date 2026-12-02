@@ -27,6 +27,8 @@ godot --path game
 ## 文档
 
 - [程序包结构分析](docs/binary-analysis.md)：容器格式、贴图/音频/关卡格式、可提取的产物
+- [反汇编上手](docs/disassembly-guide.md)：只提代码段、Ghidra 载入参数、导入桩与 RTTI 定位
+- [代码分析笔记](docs/code-notes.md)：启动链路、状态机、8 像素格子、计分与音效表
 - [资源清单](docs/asset-inventory.csv)：746 行，含尺寸、md5、重复项
 - [个人研究流程](docs/research-workflow.md)：研究边界与行为观察方法
 - [原版存档说明](oldgame/README.md)：校验值、包里有什么、版权与用途
@@ -44,6 +46,7 @@ godot --path game
 也可以单步跑：
 
 ```powershell
+python tools/extract_code.py            # 只提代码段 + 导入/导出符号，不动素材
 python tools/unpack_app.py "oldgame/Dingoo Snake (English).app" extracted
 python tools/decode_s3dtex.py extracted/pack1_050000 extracted/png/pack1
 python tools/pcm_to_wav.py extracted/pack1_050000 extracted/wav/pack1 --rate 16000

@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/scroll_bg.gdshader" id="1_scrollbg"]
+
+[resource]
+shader = ExtResource("1_scrollbg")
+shader_parameter/bg_color = Color(0.035, 0.05, 0.06, 1)
+shader_parameter/line_color = Color(0.09, 0.28, 0.17, 1)
+shader_parameter/tint_color = Color(0.32, 0.74, 0.4, 1)
+shader_parameter/virtual_size = Vector2(640, 480)
+shader_parameter/cell_px = 16.0
+shader_parameter/grid_speed = Vector2(1, 0.35)
+shader_parameter/ghost_speed = Vector2(-0.25, 0.45)
+shader_parameter/band_strength = 0.16
+shader_parameter/vignette = 0.6
+shader_parameter/pattern_mix = 0.0
+shader_parameter/pattern_scale = Vector2(2, 2)
