@@ -1,0 +1,46 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://script/main.gd" id="1_main"]
+
+[node name="Main" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Bg" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.09, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Panel"]
+theme_override_colors/font_color = Color(0.36, 0.78, 0.38, 1)
+theme_override_font_sizes/font_size = 32
+text = "DINGOO SNAKE"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/Panel"]
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "Godot Remake - skeleton"
+horizontal_alignment = 1
+
+[node name="Start" type="Button" parent="Center/Panel"]
+custom_minimum_size = Vector2(180, 40)
+text = "START"
+
+[node name="Quit" type="Button" parent="Center/Panel"]
+custom_minimum_size = Vector2(180, 40)
+text = "QUIT"

@@ -23,3 +23,9 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# 原版游戏的提取物：仅本地研究用，不纳入版本管理
+/extracted/
+*.app
+
+/tools

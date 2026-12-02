@@ -1,0 +1,23 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="128" height="128" fill="#101418"/>
+  <!-- 蛇身：由下往上的折线 -->
+  <g fill="#3cc761">
+    <rect x="16" y="96" width="16" height="16"/>
+    <rect x="32" y="96" width="16" height="16"/>
+    <rect x="32" y="80" width="16" height="16"/>
+    <rect x="32" y="64" width="16" height="16"/>
+    <rect x="48" y="64" width="16" height="16"/>
+    <rect x="64" y="64" width="16" height="16"/>
+    <rect x="64" y="48" width="16" height="16"/>
+  </g>
+  <g fill="#2a9e49">
+    <rect x="16" y="96" width="16" height="16"/>
+    <rect x="80" y="48" width="16" height="16"/>
+  </g>
+  <!-- 蛇头 -->
+  <rect x="80" y="32" width="16" height="16" fill="#7ee08f"/>
+  <rect x="90" y="36" width="4" height="4" fill="#101418"/>
+  <!-- 道具 -->
+  <rect x="96" y="96" width="12" height="12" fill="#e04f4f"/>
+  <rect x="16" y="40" width="10" height="10" fill="#f0c73e"/>
+</svg>
