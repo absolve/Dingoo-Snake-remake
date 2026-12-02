@@ -1,6 +1,7 @@
 # Dingoo Snake (.app) 程序包结构分析
 
-分析对象：`F:\Dingoo Snake (English).app`（3,451,440 字节，0x34AA30）
+分析对象：`oldgame/Dingoo Snake (English).app`（3,451,440 字节，0x34AA30，
+SHA256 `379005602FFE84256CC6F7B5E0C0E44461D0D46D0BA532B459CAAB095DAE427D`）
 目标：为 Godot 重制版提取可用的资源与设计信息。
 
 ## 结论先说

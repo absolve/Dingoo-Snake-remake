@@ -1,14 +1,14 @@
 # Dingoo Snake — Godot 重制工程（骨架）
 
-这是重制版的 Godot 4 工程，目录组织参考 `F:\boxHead-remake`。当前只有骨架和可运行的最小玩法，
-美术素材、音效、完整规则都还没接。
+这是重制版的 Godot 4 工程，目录组织参考 `boxHead-remake` 那套约定。
+当前是可运行的最小玩法骨架：贴图和音效已经整理进 `assets/`，但渲染仍是代码画的色块。
 
 ## 打开与运行
 
-用 Godot 4.7（GL Compatibility 渲染后端）打开本目录 `game/`：
+用 Godot 4.7（GL Compatibility 渲染后端）打开本目录 `game/`，在仓库根执行：
 
 ```
-godot --path F:\Dingoo-Snake-remake\game
+godot --path game
 ```
 
 或在 Godot 项目管理器里「导入」并选择 `game/project.godot`。主场景是 `scene/main.tscn`。
@@ -85,7 +85,8 @@ game/
 
 ## 关卡数据说明
 
-`assets/level/*.json` 是从原版 `.map` 解析出来的布局数据（`tools/map_export.py` 生成），
+`assets/level/*.json` 是从原版 `.map` 解析出来的布局数据（`tools/map_export.py` 生成，
+`tools/stage_assets.py` 复制进来），
 属于原版游戏内容，只在本机研究用，已加进 `.gitignore`，不要随仓库分发。
 删掉这些文件工程也能跑，只是地图退化成空白边框。
 
