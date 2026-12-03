@@ -1,12 +1,11 @@
 extends Control
 
-## 「关于」页：原版整屏只有一行「深圳华芯飞科技」，按任意键返回主菜单
+## 「关于」页：整屏一行公司名 + 底部返回提示，两者都跟随 `I18n` 当前语言。
 ##
-## 这行字是公司名，原版英文包里也照样是中文（不随语言变），所以这里写死，
-## 不走 I18n；只有底部的返回提示跟着语言走。
+## 原版这一页是中文一行「深圳华芯飞科技」，重制版按语言分别给出中英文文案，
+## 避免同一页出现中文公司名 + 英文提示的混排。
 
 const MAIN_SCENE := "res://scene/main.tscn"
-const COMPANY := "深圳华芯飞科技"
 
 @onready var company_label: Label = $Company
 @onready var hint_label: Label = $Hint
@@ -18,7 +17,7 @@ func _ready() -> void:
 
 
 func _apply_texts() -> void:
-	company_label.text = COMPANY
+	company_label.text = I18n.t("about.company")
 	hint_label.text = I18n.t("about.hint")
 
 
@@ -26,14 +25,12 @@ func _on_language_changed(_lang: String) -> void:
 	_apply_texts()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	if Transition.is_busy():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if Transition.is_busy():
-			return
 		Transition.change_scene(MAIN_SCENE)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed:
-		if Transition.is_busy():
-			return
 		Transition.change_scene(MAIN_SCENE)
 		get_viewport().set_input_as_handled()

@@ -44,6 +44,30 @@ var tex_en := load("res://assets/sprite/en/ui.png")
 
 其它图暂时还是白底，谁先接进界面谁再做一次同样处理（阈值 244、4 邻域、只从四边起填）。
 
+## 黑底透明化（游戏内贴图，`tools/key_alpha.py`）
+
+游戏内那一套贴图跟 UI 相反，**透明色键是纯黑 `#000000`**，导出来是没有 alpha 的 24 位图。
+直接画在天空/草地上会是一块块黑框，所以用 `tools/key_alpha.py`（纯标准库，不依赖 Pillow）就地转成 RGBA：
+
+```
+python tools/key_alpha.py                 # 处理内置 MANIFEST（41 张，已跑过，会 skip 已处理的）
+python tools/key_alpha.py --dry-run       # 只看报告不落盘
+python tools/key_alpha.py --list beijin.png yun.png
+python tools/key_alpha.py --all --list beijin.png   # 连被枝条围住的封闭黑腔一起抠
+python tools/key_alpha.py --thresh 20 --list kaiweipian_01.png  # 底色带一点蓝（#000010）时放宽阈值
+```
+
+两种模式：默认从四边 flood fill（不误伤图里的黑色描边）；`--all` 抠掉整图所有纯黑，
+用在 `beijin.png` 这种"黑底被藤蔓围成封闭空腔"的图上——原版那些空腔是透出天空的。
+
+已处理的 41 张：`beijin`、`yun`、`imprint_01–04_{a,b,c,d}`(16)、`toubu normal_*`(4)、`shenti1 turn_*`(4)、
+`shewei normal_*`(4)、`tuzi_01–03`、`tuboshu_01–06`、`yasuoji_01–02`，外加道具用的
+`kaiweipian_01/02`、`jinxing_01–03`（后 5 张用 `--thresh 20`）。
+`shenti1 normal_*` 本来就没有黑边，会 skip。
+
+**注意**：`tuzi_01`、`tuboshu_01/02`、`yasuoji_01/02`、`chaojiyasuoji_*` 在 s3dtex 里就是纯色键空图
+（有效像素 0，只有 0x0001 色键 + 黑），不是透明化弄丢的，用不上就别选。
+
 ## 关键贴图尺寸
 
 | 文件 | 尺寸 | 用途 |

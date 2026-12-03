@@ -15,15 +15,20 @@ menu.hint,Up/Down select · Space confirm · L language,↑↓ 选择 · 空格�
 menu.best,BEST %d,最高分 %d
 select.level,Map %d,Map %d
 select.hint,Up/Down select · Space start · B back,↑↓ 选关 · 空格开始 · B 返回
+about.company,DINGOO GAMES,深圳华芯飞科技
 about.hint,Press any key to return,按任意键返回
 help.hint,Up/Down page · B back,↑↓ 翻页 · B 返回
 hud.score,SCORE %d,分数 %d
 hud.lives,LIVES %d,命 %d
+hud.level,STAGE %d,场景 %d
 game.hint_start,SPACE - START,空格开始
 game.hint_paused,PAUSED - ESC TO RESUME,已暂停 · Esc 继续
 game.hint_continue,SPACE - CONTINUE,空格继续
 game.hint_gameover,DEAD - SPACE TO RESTART,撞死了 · 空格重来
 game.new_record,NEW RECORD - RANK %d,新纪录 · 第 %d 名
+gameover.title,GAME OVER,游戏结束
+gameover.restart,RESTART,重新开始
+gameover.exit,EXIT GAME,退出游戏
 footer.credit,Godot 4.7 remake · research & study only,Godot 4.7 重制 · 仅供学习研究
 footer.copyright,© 2008 Dingoo Games,© 2008 Dingoo Games
 highscore.title,HIGH SCORES,高分榜
@@ -34,3 +39,43 @@ highscore.empty,----------,----------
 highscore.new_record,NEW,新
 highscore.none,No records yet - play a round first,还没有记录，先玩一局吧
 highscore.back,Esc or B back to title,Esc 或 B 返回标题
+game.hint_walls_on,OBSTACLES VISIBLE (F1),障碍可见（F1）
+game.hint_walls_off,OBSTACLES HIDDEN (F1),障碍已隐藏（F1）
+item.food,FOOD,食物
+item.mole,MOLE,地鼠
+item.appetizer,APPETIZER,开胃片
+item.gold_star,GOLD STAR,金星
+item.silver_star,SILVER STAR,银星
+item.color_egg,COLOR EGG,彩蛋
+item.catalyst,CATALYST,催化针
+item.hammer,HAMMER,地震锤
+item.activator,ACTIVATOR,加速剂
+item.stomach_pill,STOMACH PILL,胃药
+item.digest_pill,DIGEST PILL,消化药
+item.letter,LETTER,字母
+item.hint_activator,SNAKE GROWS FASTER!,蛇长得更快了！
+item.hint_stomach_pill,ACTIVATOR CLEARED,加速解除
+item.hint_digest_pill,COMBO RESET,连吃清零
+item.hint_hammer,MOLES INCOMING!,地鼠来了！
+item.hint_egg_score_up,EGG BONUS +80,彩蛋奖励 +80
+item.hint_egg_score_down,EGG PENALTY -30,彩蛋惩罚 -30
+item.hint_egg_grow,EGG LENGTH +3,彩蛋加长 +3
+item.hint_egg_shrink,EGG LENGTH -2,彩蛋减长 -2
+item.hint_egg_moles,EGG HATCHED MOLES,彩蛋里钻出地鼠
+item.hint_egg_letter,EGG REVEALED A LETTER,彩蛋吐出一个字母
+item.hint_letter_reset,WRONG LETTER - CHAIN RESET,顺序错了，字母链重来
+item.hint_letter_next,NEXT LETTER: %s,下一个字母：%s
+item.hint_dingoo,DINGOO BONUS +%d,DINGOO 全连奖励 +%d
+item.reverse_star,REVERSE STAR,反转星
+item.compressor,COMPRESSOR,压缩机
+item.super_compressor,SUPER COMPRESSOR,超级压缩机
+item.slim,SLIM,瘦身
+item.hint_reverse,HEAD AND TAIL SWAPPED!,头尾对调！
+item.hint_compressor,SNAKE COMPRESSED,蛇身被压缩
+item.hint_super_compressor,SUPER COMPRESSED - NO GROWTH,超级压缩：一段时间不吃长
+item.reviver,REVIVER,复活之心
+item.dream_passage,DREAM PASSAGE,梦境通道
+item.hint_reviver,REVIVE CHANCE +1,获得一次复活机会
+item.hint_dream_passage,WARPED THROUGH THE DREAM,穿过了梦境通道
+item.hint_revived,REVIVED!,复活了！
+item.revive_left,REVIVE x%d,复活 %d

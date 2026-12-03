@@ -6,7 +6,8 @@ extends Node
 
 const COLS := 20
 const ROWS := 22
-const CELL := 20
+## 原版格子是 8 像素，这里 2 倍画在 640×480 上
+const CELL := 16
 
 const PLAY_X := 1
 const PLAY_Y := 1

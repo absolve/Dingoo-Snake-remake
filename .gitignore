@@ -30,3 +30,5 @@ mono_crash.*.json
 # oldgame/ 下的原版程序包是有意提交的存档，所以不要再用 *.app 全局忽略
 
 # tools/ 不能忽略：换机器后要靠它重新解包（tools 里没有原版字节，只有自写脚本）
+/docs/screenshots
+/oldgame/*.bin
