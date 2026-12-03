@@ -25,7 +25,7 @@ enum Kind {
 	COLOR_EGG = 6,     ## 彩蛋（caidan）：随机奖惩，并会推进 DINGOO 字母链
 	CATALYST = 7,      ## 催化针（cuihuaji）：一段时间内吃动物更容易变长
 	HAMMER = 8,        ## 地震锤（hammer）：立刻唤出一群地鼠
-	ACTIVATOR = 9,     ## 加速剂（负面）：一段时间内蛇长得更快（贴图缺，用膨胀光斑代）
+	ACTIVATOR = 9,     ## 加速剂（负面）：一段时间内蛇速拉到最快档（每格 2 帧；贴图缺，用膨胀光斑代）
 	STOMACH_PILL = 10, ## 胃药（yao1）：立刻解除加速剂
 	DIGEST_PILL = 11,  ## 消化药（yao2）：清空连吃计数
 	LETTER = 12,       ## DINGOO 字母（用字体绘制，不走贴图）
@@ -44,8 +44,8 @@ const BUFF_ACTIVATOR := 12.0
 const APPETIZER_MULT := 1.5
 ## 催化针：吃动物时额外多长 1 格
 const CATALYST_EXTRA_GROW := 1
-## 加速剂：吃动物时额外多长 2 格（负面）
-const ACTIVATOR_EXTRA_GROW := 2
+## 加速剂（原版 `Activator`）不是"长身"，是把每格帧数 `+0x1C70` 压到 2（最快档），
+## 结束/吃胃药后回到关卡给的值；换算见 game.gd 的 ACTIVATOR_FRAMES / _apply_speed()
 ## 超级压缩机的"瘦身"持续时间：这段时间吃动物不长身
 const BUFF_SLIM := 8.0
 ## 压缩机 / 超级压缩机吃下后立刻缩掉的身长

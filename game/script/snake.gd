@@ -66,6 +66,16 @@ var step_t := 0.0
 var dir := Vector2i(0, -1)
 var pending: Array[Vector2i] = []
 var grow_pending := 0
+## 冲刺（按住与当前方向一致的键）：原版另有 1/2/3 三套同形状不同配色的蛇身贴图，
+## 这里当作跑动闪烁的三帧轮播。贴图懒加载，没冲刺时一张都不读
+var dash := false
+var dash_time := 0.0
+var _tex_cache := {}
+
+## 冲刺贴图的三套前缀（`1toubu normal_x` / `2shenti1 turn_s` / `3shewei normal_y` 这一族）
+const DASH_SETS := ["1", "2", "3"]
+## 三帧轮播速度：0.083s/帧，肉眼是「闪一下」而不是频闪
+const DASH_FPS := 12.0
 
 
 ## 重置到起点。size 是格子像素尺寸，length 是开局长度（含头）。
@@ -130,6 +140,61 @@ func grow(amount: int) -> void:
 	grow_pending += amount
 
 
+## 冲刺状态每帧喂进来（game.gd 判定「按住与当前方向一致的键」）
+## 开关切换时把轮播计时清零，冲刺永远从第一套贴图开始，看起来才是"起步"
+func update_dash(on: bool, delta: float) -> void:
+	if on != dash:
+		dash = on
+		dash_time = 0.0
+		queue_redraw()
+	elif dash:
+		dash_time += delta
+		queue_redraw()  # 轮播需要每帧重画
+
+
+## 当前该用哪套贴图："" = 常态（const 里那套 preload），"1"/"2"/"3" = 冲刺轮播
+func _dash_set() -> String:
+	if not dash:
+		return ""
+	return DASH_SETS[int(dash_time * DASH_FPS) % DASH_SETS.size()]
+
+
+## 取贴图：part = head / body / corner / tail，key = s / x / y / z
+## 常态直接用文件头 preload 的 const 表；冲刺时按 `1toubu normal_s.png` 这种命名懒加载并缓存
+func _tex(part: String, key: String) -> Texture2D:
+	var set_name := _dash_set()
+	if set_name == "":
+		match part:
+			"head":
+				return HEAD_TEX[key]
+			"body":
+				return BODY_TEX[key]
+			"corner":
+				return CORNER_TEX[key]
+			_:
+				return TAIL_TEX[key]
+	var cache_key := "%s:%s:%s" % [set_name, part, key]
+	if _tex_cache.has(cache_key):
+		return _tex_cache[cache_key]
+	var file := ""
+	match part:
+		"head":
+			file = "%stoubu normal_%s.png" % [set_name, key]
+		"body":
+			file = "%sshenti1 normal_%s.png" % [set_name, key]
+		"corner":
+			file = "%sshenti1 turn_%s.png" % [set_name, key]
+		_:
+			file = "%sshewei normal_%s.png" % [set_name, key]
+	var tex: Texture2D = load("res://assets/sprite/dash/" + file)
+	if tex == null:
+		# 万一以后有哪套缺图，退回常态那套，别把蛇画成空白
+		push_warning("snake: 缺贴图 %s，用常态替代" % file)
+		tex = HEAD_TEX["s"] if part == "head" else (BODY_TEX["s"] if part == "body" else (CORNER_TEX["s"] if part == "corner" else TAIL_TEX["s"]))
+	_tex_cache[cache_key] = tex
+	return tex
+
+
 ## 缩短：直接从尾部砍掉（原版「压缩机 / 彩蛋惩罚」要减少身长）。
 ## 最短保留 3 格（头 + 身 + 尾），再短就看不出蛇了
 func shrink(amount: int) -> void:
@@ -176,7 +241,7 @@ func _draw() -> void:
 			# 刚转过向时这两条边是垂直的 —— 这里就是拐角，头滑开之后露出来的正好是拐角件。
 			var back := body[1] - body[0] if n > 1 else -dir
 			if back == -dir:
-				tex = BODY_TEX["s"] if dir.x == 0 else BODY_TEX["z"]
+				tex = _tex("body", "s") if dir.x == 0 else _tex("body", "z")
 			else:
 				tex = _corner_tex(back, dir)
 		else:
@@ -202,19 +267,19 @@ func _draw() -> void:
 	if back != -dir and HEAD_TURN.has(_turn_key(back, dir)):
 		_draw_turn_head(hp, back, dir)
 	else:
-		draw_texture_rect(HEAD_TEX[DIR_LETTER.get(dir, "s")], Rect2(hp * cell_size, size), false)
+		draw_texture_rect(_tex("head", DIR_LETTER.get(dir, "s")), Rect2(hp * cell_size, size), false)
 
 
 ## 拐角件：两条连通边（都必须是「从本格指出去」的方向）
 func _corner_tex(a: Vector2i, b: Vector2i) -> Texture2D:
 	var pair := [a, b]
 	if _pair_is(pair, Vector2i.UP, Vector2i.RIGHT):
-		return CORNER_TEX["s"]
+		return _tex("corner", "s")
 	if _pair_is(pair, Vector2i.DOWN, Vector2i.LEFT):
-		return CORNER_TEX["x"]
+		return _tex("corner", "x")
 	if _pair_is(pair, Vector2i.UP, Vector2i.LEFT):
-		return CORNER_TEX["y"]
-	return CORNER_TEX["z"]
+		return _tex("corner", "y")
+	return _tex("corner", "z")
 
 
 func _turn_key(back: Vector2i, d: Vector2i) -> String:
@@ -243,10 +308,10 @@ func _texture_at(i: int) -> Texture2D:
 	var count := body.size()
 	if i == 0:
 		var head_dir: Vector2i = body[0] - body[1] if count > 1 else dir
-		return HEAD_TEX[DIR_LETTER.get(head_dir, "s")]
+		return _tex("head", DIR_LETTER.get(head_dir, "s"))
 	if i == count - 1:
 		var tail_dir: Vector2i = body[count - 2] - body[count - 1] if count > 1 else dir
-		return TAIL_TEX[DIR_LETTER.get(tail_dir, "s")]
+		return _tex("tail", DIR_LETTER.get(tail_dir, "s"))
 
 	# 拐角判定：两个方向都必须是「从本格指向相邻格」，也就是贴图连通的那两条边。
 	# （早期版本写成 body[i]-body[i-1] 导致方向镜像，拐角件会选成对角那个）
@@ -254,17 +319,18 @@ func _texture_at(i: int) -> Texture2D:
 	var to_tail: Vector2i = body[i + 1] - body[i]
 	if to_head == -to_tail:
 		# 直身：竖着用 s，横着用 z
-		return BODY_TEX["s"] if to_head.x == 0 else BODY_TEX["z"]
+		return _tex("body", "s") if to_head.x == 0 else _tex("body", "z")
 
 	var pair := [to_head, to_tail]
 	if _pair_is(pair, Vector2i.UP, Vector2i.RIGHT):
-		return CORNER_TEX["s"]
+		return _tex("corner", "s")
 	if _pair_is(pair, Vector2i.DOWN, Vector2i.LEFT):
-		return CORNER_TEX["x"]
+		return _tex("corner", "x")
 	if _pair_is(pair, Vector2i.UP, Vector2i.LEFT):
-		return CORNER_TEX["y"]
-	return CORNER_TEX["z"]
+		return _tex("corner", "y")
+	return _tex("corner", "z")
 
 
 func _pair_is(pair: Array, a: Vector2i, b: Vector2i) -> bool:
 	return (pair[0] == a and pair[1] == b) or (pair[0] == b and pair[1] == a)
+

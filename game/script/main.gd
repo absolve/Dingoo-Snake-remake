@@ -113,8 +113,10 @@ func _on_menu_activated(index: int) -> void:
 
 
 func _toggle_sound() -> void:
-	Settings.sfx_enabled = not Settings.sfx_enabled
-	Settings.music_enabled = Settings.sfx_enabled
+	# 主菜单这一项是「音效 + 音乐一起开关」，改完立刻落盘（settings.cfg 的 [audio] 段）
+	var want: bool = not Settings.sfx_enabled
+	Settings.set_sfx(want)
+	Settings.set_music(want)
 	if Settings.sfx_enabled:
 		SfxManage.play("feed_02")
 		_start_title_music()

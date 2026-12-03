@@ -32,6 +32,9 @@ enum Cell {
 	CORNER_TR = 17,
 }
 
+## 每格帧数的兜底值：原版 `.map` 头第 2 字节（本项目 5 张图实测 12/11/9/19/12）
+const DEFAULT_FRAMES_PER_CELL := 12
+
 ## 已加载的关卡（assets/level/mapXX.json，由 tools/map_export.py 导出）
 var levels: Array[Dictionary] = []
 var current_index := 0
@@ -67,3 +70,17 @@ func next_index(index: int) -> int:
 	if levels.is_empty():
 		return 0
 	return (index + 1) % levels.size()
+
+
+## 每格帧数（原版 `+0x1C70` 的初值）：取 `.map` 包头第 2 字节。
+## 依据：反汇编笔记里「关卡加载写入 `+0x1C70`，可疑字节 0x09/0x0B/0x0C/0x0D/0x13」
+## 与本项目 5 张图的 header[1]（12/11/9/19/12）逐个对上。
+func frames_per_cell(index: int) -> int:
+	var data := level(index)
+	if data.is_empty():
+		return DEFAULT_FRAMES_PER_CELL
+	var header: Array = data.get("header", [])
+	if header.size() < 2:
+		return DEFAULT_FRAMES_PER_CELL
+	var frames := int(header[1])
+	return frames if frames > 0 else DEFAULT_FRAMES_PER_CELL

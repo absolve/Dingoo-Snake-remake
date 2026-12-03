@@ -286,8 +286,8 @@ body[y>>3][x>>3]   →   基址 +0x70，下标 = 行*0x1A + 列，共 0x23C 字�
 
 ## 十三、还没读出来的
 
-- 蛇每格帧数 `+0x1C70`、刷新间隔 `+0x1C72` 的**初始值**：写入点在关卡加载里，没定位到
-  （`.map` 头第 2 字节 0x09/0x0B/0x0C/0x0D/0x13 很可疑，可能就是"每格帧数"）
+- ~~蛇每格帧数 `+0x1C70` 的初始值~~ → **已确认**：就是 `.map` 头第 2 字节，见第十七节
+- 刷新间隔 `+0x1C72` 的初始值（道具刷新节奏，暂按实测的 4 秒）
 - 初始蛇长、初始位置（`+0x984..0x986` 三个字节进了 `FUN_80a0cf5c`）
 - 场景 `+0x2AC` 这个标志是谁消费的（只有 `MagicComp` / `SuperComp` 往里写）
 - `ColorEgg` 的"按字母顺序吃"奖励逻辑在哪个函数里（槽 5 只是倒计时）
@@ -909,3 +909,416 @@ func advance() -> void:
 1. 原版死亡抖动的真实幅度/时长/是否只在撞死时抖一次（现在是 6px / 0.35s / 一次）
 2. 原版英文包里「关于」页是否真的只有中文整图（若是，可以把英文键也改成中文，一行的事）
 3. 选关页按 ↓ 切不到 Map 2–5（模拟器送键问题，未解）
+
+---
+
+## 15. 本机实机复核（2026-12-03，E 盘这套工程）
+
+模拟器 `E:\dingoo-emu.exe` + `oldgame\Dingoo Snake (English).app`，窗口贴屏幕右边缘跑，屏幕拷贝取帧。
+注意：**直接 `Start-Process` 会卡死 PowerShell**（文件带 `Zone.Identifier` 会弹 SmartScreen）；
+解法是把 exe 复制到工作区（去掉 ADS）再启动，或用 `cmd /c start`。
+
+### 15.1 死亡没有屏幕抖动（推翻推定）
+
+`run2` 连续 60 帧（120 ms/帧，覆盖死亡瞬间），每帧量棋盘外框：
+左右边缘恒为 `x=138 / 522`，上下边缘恒为 `y=147 / 470`，**零偏移**；
+造到偏移的 3 帧（h039/h047/h054）只是结算面板盖住了取样线，不是抖动。
+
+结论：原版死亡**没有抖动**，也没有相机滚动。重制版第 14.2 节加的 `SHAKE_TIME/SHAKE_AMP`
+属于自加效果，要不要保留由用户定（建议删掉或做成开关）。
+
+### 15.2 死亡流程多一页「高分榜」
+
+实机顺序是：撞死 → **高分榜页**（5 行：`1St…5Th` + `Map N` + 分数，空位写 0）→ `游戏结束`
+菜单（重新开始 / 退出游戏）。重制版目前是撞死直接弹菜单，中间这页缺失。
+
+顺带印证 `HigScore.bin`：表里 39 / 21 / 0 / 0 / 0，第二列全是 `Map 1`，空位 0 —— 与第 14 节
+“5 条 × {分数, Map}”的判定一致，不是两条并行数组。
+
+### 15.3 分数刻度比我们小一个量级
+
+同一套 Map 1，随便玩两局是 21 分、39 分。重制版现在给的是 10/20/30/40，量级明显偏大。
+（用户已说明：分数记录方式后续在 Godot 里单独写，这里只记事实。）
+
+### 15.4 道具贴图的实际尺寸（对照用）
+
+棋盘格子 8×8、整屏 320×240，模拟器按 2× 显示成 640×480，所以实机里看到的道具是下表的两倍大：
+
+| 道具 | 贴图 | 尺寸 |
+| --- | --- | --- |
+| 兔 | `tuzi_01..03` | 10×10 |
+| 地鼠 | `tuboshu_01..06` | 8×8 |
+| 药一 | `yao1_s/x/y/z` | 8×8 |
+| 药二 | `yao2_s/x / yao2_y/z` | 10×9 / 9×10 |
+| 开胃片 | `kaiweipian_01/02` | 12×12 |
+| 催化针 | `cuihuaji_01/02` | 14×14 |
+| 金星 / 银星 | `jinxing_01..03` / `yinxing_01..03` | 14×14 |
+| 彩蛋 | `caidan_01/02` | 8×10 |
+| 地震锤 | `hammer_01..03` | 8×8 |
+| 膨胀（4 向 + 2 态） | `pengzhang_h/s/ys/yx/zs/zx` | 12×12 |
+| 压缩机 / 超级压缩机 | `yasuoji_01/02`（alpha 全 0）、`chaojiyasuoji_01`（纯黑） | 12×12 |
+| DINGOO 字母 | `dingoo1_01..05` … `dingoo6_1..5` | 10×12 |
+
+实机一局同屏最多看到 4 个道具（兔 / 开胃片 / 催化针 / 一个小药丸），与本项目“每 3~5 秒刷一个”的节奏接近。
+`yasuoji`、`chaojiyasuoji` 原始贴图不可用（全透明 / 纯黑），重制版用自制 `compressor_*`、
+`super_compressor_*` 顶替是对的。
+
+### 15.5 可复用的模拟器脚本
+
+`probe` 目录（本机工作区 `…\emu\lib.ps1`）：
+`Get-EmuWindow`（按进程 MainWindowHandle 找窗口）、`Set-EmuEdge`（贴右边缘 664×545）、
+`Save-Shot`（SetForegroundWindow + CopyFromScreen）、`Save-Shot-PW`（PrintWindow，被遮挡时用）、
+`Press-Up/Down/Left/Right/A`。
+按键要点：**先 `AttachThreadInput` 抢焦点，再 `keybd_event`，方向键必须带扫描码 + 扩展键标志**
+（`lParam=0` 或漏扫描码时全部无效）；`X`(0x58) = A 键。窗口内容偏移 `x=8, y=56`。
+`Z`(0x5A)/`C`(0x43)/Enter/Space 在高分榜页都没反应，该页的关页按键仍未确认。
+
+## 16. 死亡流程定稿：删抖动 + 插「高分榜」页（2026-12-03）
+
+### 16.1 结论：原版没有抖动，先榜后菜单
+
+`run2` 连拍 60 帧逐帧测棋盘外框，左右恒 `x=138/522`、上下恒 `y=147/470`，零偏移 —— 原版撞死
+**没有屏幕抖动、也没有相机滚动**。所以 `game.gd` 里上一轮自加的 `SHAKE_TIME` / `SHAKE_AMP` /
+`_shake` / `_update_shake()` / `_start_shake()` 全部删除，`position` 不再被改。
+
+死亡后的真实顺序是：撞死 → **高分榜页**（约 2 秒）→ 游戏结束菜单（重新开始 / 退出游戏）。
+重制版原来少了中间那页，已补上。
+
+### 16.2 实现（`game/script/game.gd`）
+
+- 常量 `HS_DELAY := 2.0`；状态 `_hs_timer` / `_hs_rank` / `_hs_panel`。
+- `_on_crash()`：判完 `HigScore.submit()` 后调 `_show_highscore_page(rank)`，不再直接 `_show_gameover()`。
+- `_show_highscore_page()` → `_build_highscore_panel()` + `_fill_highscore_panel()`，播 `higsc`。
+- `_process()` 里 `_update_highscore_page(delta)` 倒计时，到点 `_close_highscore_page()` → `_show_gameover(rank)`。
+- `_input()`：榜页停留期间按任意键立即跳页（原版该页的关页键在模拟器上没试出来，先按键即跳）。
+- `_restart_match()`：清 `_hs_timer` 并隐藏面板，避免重开时残留。
+- `_on_language_changed()`：面板可见时重刷文案（切语言立刻生效）。
+
+面板纯代码建在 `HUD/Root` 下（没有改 `game.tscn`），版式按实机量：
+外框 `(155,90)` 380×300 土黄底 + 4px 深棕边，内层 `(20,18)` 340×264 墨绿底 + 2px 亮青边，
+标题金字居中，5 行 ×42px，每行「名次 / Map N / 分数」+ 2px 隔线。
+
+文案复用 `lang.csv`：`highscore.title`、`highscore.map`（新增 `Map` / `关卡`），
+名次英文写 `1 St … 5 Th`（照原版），中文写「第 1 名」。
+
+空位处理有个坑：存档里的 `EMPTY=-1` 回读成 `4294967295`，必须按 `score >= 0x7FFFFFFF`
+判空，否则榜页会出现一串 4294967295。空位照原版显示「0 分 / Map 1」。
+
+### 16.3 验证
+
+- 无头自检：`[test] second crash -> state=3 hs_page=true gameover=false`、
+  `[test] after hs page -> hs_page=false gameover=true`（代码路径对）。
+- 实机窗口跑 `--auto-start --demo-crash`：撞死 → 榜页 → 菜单，截图
+  `docs/screenshots/hs_page_zh.png`、`hs_page_en.png`、`death_flow_menu.png`。
+- 调试开关：`--demo-hs` 把榜页钉在屏幕上（出图用，`_hs_timer` 设成 1e9）。
+- 本机（DESKTOP-PCLDDAD）Godot 路径：`E:\Godot_v4.7.2-stable_win64(_console).exe`；
+  首次跑必须先 `--headless --import`，否则 `.ctex` 缺失 + `ItemDefs` 未注册一片红。
+  截图要 `SetProcessDPIAware` + `Focus-Emu` 抢前台再 `CopyFromScreen`，否则会截到别的窗口。
+
+## 17. 速度体系落地：每关按 `.map` 头取速 + 加速剂改为提速（2026-12-03）
+
+### 17.1 每格帧数就是 `.map` 头第 2 字节（本轮定案）
+
+第十三节挂着的老问题终于闭环：`.map` 头前 4 字节解出来是 `[4, N, 2, 0]`，
+第二字节 N 在五张图上依次是 **12 / 11 / 9 / 19 / 12**（`0x0C / 0x0B / 0x09 / 0x13 / 0x0C`）——
+和当年记下的「关卡加载里写入 `+0x1C70`，可疑字节 0x09/0x0B/0x0C/0x0D/0x13」**五个值完全吻合**，
+所以 N = 每格帧数（60fps 基准）。
+
+| 关卡 | `.map` 头 N | 每秒格数 | 每格秒数 |
+| --- | --- | --- | --- |
+| Map 1 | 12 | 5.00 | 0.200 |
+| Map 2 | 11 | 5.45 | 0.183 |
+| Map 3 | 9 | 6.67 | 0.150 |
+| Map 4 | 19 | 3.16 | 0.317 |
+| Map 5 | 12 | 5.00 | 0.200 |
+
+对比重制版原来写死的 `0.16`：Map 3 原来还偏慢一档，Map 4 更是快了一倍，五关手感被拉平了。
+
+### 17.2 加速剂：从「多长 2 格」改成「把帧数压到 2」
+
+反汇编里 `Activator` 的槽 5 是「计时归零把 `+0x1C70 = 2`」，`StomachPill` 再把它恢复成关卡值。
+之前按"长得更快"实现是读错了（`+0x1C70` 是步进阈值，不是身长）。现在：
+
+- `game.gd` 新增 `FRAME_RATE = 60.0`、`ACTIVATOR_FRAMES = 2`；
+- `base_frames` / `base_interval` 进 `load_level()` 由 `MapData.frames_per_cell()` 给；
+- `_apply_speed()` 每帧合成一次：`frames = 2 if 加速中 else base_frames`，`move_interval = frames/60`；
+- 吃加速剂、吃胃药、buff 自然到期、重开一局都会重算，不需要额外清理；
+- `--slow` 走 `_slow` 标志短路（0.6s/步，给外部脚本注入按键用）。
+
+注意：2 帧/格 = **30 格/秒**，横穿 18 格不到 0.6 秒，这个道具基本等于陷阱。
+它是不是这么狠、持续多少秒（现在 `BUFF_ACTIVATOR = 12.0` 是推定值）还得实机拿一次计时，
+但"压到 2"这句是反汇编原文，先按它做。
+
+### 17.3 验证
+
+无头 `--item-test` 现在会先打关卡速度表，再逐个 load 一遍确认 `move_interval`：
+
+```
+[test] map1 frames/cell=12 interval=0.200s
+[test] map2 frames/cell=11 interval=0.183s
+[test] map3 frames/cell=9  interval=0.150s
+[test] map4 frames/cell=19 interval=0.317s
+[test] map5 frames/cell=12 interval=0.200s
+[test] load map3 -> move_interval=0.150s
+[test] kind= 9 item.activator    ... iv=0.033      # 2/60，最快档
+[test] kind=10 item.stomach_pill ... iv=0.200      # 回到本关常态
+```
+
+`--slow` 不受影响（`_slow` 直接短路）；`_start_round()` 清 buff 后也会 `_apply_speed()`，
+所以「重开一局」不会带着上一局的加速跑。
+
+### 17.4 遗留
+
+- 加速剂持续时间、以及加速期间是否还有别的副作用（原版 `+0x20 = 0` 那个场景字段），要实机核对。
+- 道具刷新间隔 `+0x1C72` 仍未定位，还是按实测的 4 秒/上限 2 个。
+
+### 18. 第二批：游戏内暂停菜单（5 项）+ 游戏内音乐开关（2026-12-03）
+
+**（1）原版依据**
+
+`docs/code-notes.md` 第三节的状态机：游戏中按退出键进状态 1（暂停菜单），5 项分别是
+`0 继续游戏 / 1 Scene::Reset 重开本关 / 2 回标题并播标题曲 / 3 音乐开-关（改 +0x35EC 并开停声道 0）/ 4 保存高分并退出（+0x35B0=6）`。
+对应菜单贴图 `continue game.png / renew.png / exit game.png / sound.png / option.png / pitch on_01..04.png`
+一直在 `assets/sprite/` 里没被引用——这轮把它们对应的**功能**补上，贴图仍走统一主题字体（用户已认可字体不动）。
+
+**（2）实现**
+
+纯代码搭在 `HUD/Root` 下（和「游戏结束」面板同一层，没动 `game.tscn`）：
+
+| 节点 | 参数 |
+| --- | --- |
+| `PausePage`（Control） | 全屏锚点，`visible=false` |
+| `Panel` | `position(170,104) size(300,272)`，底色 `(0.192,0.557,0.58)`、描边 `(0,0.604,0.612)` 2px、圆角 4（照抄 `sb_gameover`） |
+| `Title`（Label） | 居中，22px，金黄 `(0.98,0.9,0.34)`，取 `pause.title` |
+| `Menu`（`MenuList`） | `position(20,56) size(260,200)`，`rows_visible=5`、`row_height=36`、`font_size=20`、`show_arrows=false` |
+
+列表控件直接 `preload("res://script/menu_list.gd")` 复用主菜单那套 5 行滚动/选框/循环逻辑，
+所以上下键、空格确认、首尾循环（第 5 项再按下回到第 1 项）都是现成的。
+
+按键：`Esc`（`pause` action）开/关，`B` 也关；`R` 只在实际游戏中生效（暂停时不再穿透重开）。
+
+`_close_pause()` 会把 `_accum` 清零，否则暂停期间攒的时间会在恢复那一帧一口气补步。
+
+**（3）五项行为**
+
+| 项 | 动作 |
+| --- | --- |
+| 继续游戏 | 关面板，`PAUSED → PLAYING` |
+| 重新开始 | 关面板 + `_restart_match()`（`GameState.reset()` + 重新 `load_level` + `_start_round()`，buff 清空） |
+| 回标题 | `_save_scores()` 落盘 → 停 BGM → `Transition.change_scene(main.tscn)`（标题曲由主菜单自己起） |
+| 音乐：开/关 | 只切 `Settings.music_enabled` 与 BGM 声道，音效不动；就地刷新第 4 行文案，光标不动 |
+| 保存并退出 | `HigScore.save_scores()` → 停 BGM → 回标题 |
+
+一点取舍：原版只在**死亡**时结算名次，中途「保存并退出」不会把当前分数塞进榜，
+这里保持一致（只写盘，不 `submit()`）。要改「随时存当前分」的话是另一件事。
+
+**（4）验证**
+
+`--pause-test`（无头，`--quit-after 200`）：
+
+```
+[pause] before state=1 menu=false
+[pause] opened state=2 visible=true items=["继续游戏","重新开始","回标题","音乐：开","保存并退出"] selected=0
+[pause] music=true label=音乐：开
+[pause] toggled music=false label=音乐：关
+[pause] toggled back music=true label=音乐：开
+[pause] wrap up -> selected=4 (expect 4)
+[pause] wrap down -> selected=0 (expect 0)
+[pause] closed state=1 visible=false
+[pause] en items=["RESUME","RESTART","EXIT TO TITLE","MUSIC: ON","SAVE & EXIT"]
+[pause] zh items=["继续游戏","重新开始","回标题","音乐：开","保存并退出"]
+[pause] done
+```
+
+零脚本错误、零 `Parse Error`；中英切换时菜单文案跟着变（`_on_language_changed` 里补了这一支）。
+
+**（5）新增的两个出图/调试开关**
+
+- `--shot <绝对路径>`：等 1.4s 后由引擎自己 `get_viewport().get_texture().get_image().save_png()` 再 `quit()`。
+  640×480 精确出图，不受前台窗口/DPI 影响（抓窗口那套在这个环境里会截到别的窗口，已弃用）。
+- `--lang zh|en`：出图前强制切语言（会写进 `user://settings.cfg`，出完记得切回 zh）。
+- `--demo-pause`：开局把暂停菜单钉在屏幕上。
+- `--pause-test`：上面的自检。
+
+存档图：`docs/screenshots/pause_page_zh.png`、`docs/screenshots/pause_page_en.png`。
+
+**（6）遗留**
+
+- 原版暂停时 BGM 是否继续播未实机确认；当前实现是**继续播**（只有第 4 项会真停）。
+- `Settings.sfx_enabled/music_enabled` 仍然只存在内存里，重启就回到默认——下一批做持久化。
+- `ping on_01..04`（音效试听那四帧）仍未接。
+
+### 19. 第三批：声音开关持久化 + 撞死星形爆闪（2026-12-03）
+
+**（1）声音开关落盘**
+
+`autoload/settings.gd` 原来只有内存变量，重启回默认。现在写 `user://settings.cfg` 的 `[audio]` 段
+（`sfx` / `music`），和 `I18n` 的 `[i18n]` 段**同文件不同段**；两边保存前都先 `load()` 一遍再 `set_value`，
+所以谁都不会把对方的段抹掉。接口：
+
+| 方法 | 用途 |
+| --- | --- |
+| `set_sfx(on)` / `set_music(on)` | 直接置位并落盘（暂停菜单、以后的手柄设置用） |
+| `toggle_sfx()` / `toggle_music()` | 主菜单「声音」那一项，翻一下并落盘 |
+
+暂停菜单第 4 项从「直接改成员」改成走 `Settings.set_music()`，所以游戏里关掉音乐后重启仍然是关。
+
+验证（三次独立进程）：
+
+```
+[audio] runtime sfx=true  music=true  | file load=0 audio.sfx=<无>
+[audio] set sfx=false music=false
+[audio] runtime sfx=false music=false | file load=0 audio.sfx=false audio.music=false
+[audio] set sfx=true  music=true
+[audio] runtime sfx=true  music=true  | file load=0 audio.sfx=true audio.music=true
+```
+
+配置文件最终内容（`%APPDATA%\Godot\app_userdata\Dingoo Snake Remake\settings.cfg`）：
+
+```
+[i18n]
+language="zh"
+
+[audio]
+sfx=true
+music=true
+```
+
+**（2）撞死爆闪**
+
+原版包里 `die_01..04`（24×16 四帧星形）和 `dust_01..04`（8×8 深褐土块）一直没被引用，
+这轮接进死亡瞬间。两个坑：
+
+- **贴图本身带底色**：`die_*` 是黑底不透明、`dust_*` 是白底不透明（8bit 索引色时代拿黑/白当透明用）。
+  直接用会在棋盘上画出一块黑方块。处理成 `assets/sprite/fx/` 下的抠底副本（黑/白按阈值置 alpha=0），
+  原图保持不动。抠完的包围盒：`die_01 (8,8,16,16) → die_04 (2,4,24,14)`，`dust_*` 全部落在 6×6 内。
+- **顺序**：原版是「先炸一下，再上高分榜」。之前 `_on_crash()` 立刻 `_show_highscore_page()`，
+  面板 380×300 直接把棋盘中间盖住，爆炸根本看不见。现在加 `_hs_delay = 0.42s`，
+  `_update_hs_delay()` 到点才亮榜页。
+
+演出参数：
+
+| 项 | 值 |
+| --- | --- |
+| 爆闪帧率 | 0.075 s/帧，4 帧共 0.30 s |
+| 爆闪位置 | 蛇头所在格中心，贴图 2× 放大（与棋盘同缩放） |
+| 土块 | 6 块，初速 34–78 px/s 向外 + 轻微重力 150 px/s² + 阻尼 2.6/s |
+| 土块帧 | 0.06 s 换一帧，末 0.18 s 线性淡出 |
+| 总时长 | 0.46 s，之后 `_burst_t = -1` 复位 |
+| 榜页延迟 | 0.42 s（爆闪最后一帧刚散完） |
+
+绘制放在 `_draw()` 最后一层（`_draw_death_burst()`），此时蛇已经 `visible = false`，爆闪就是画面主角。
+`_restart_match()` 会一起清掉 `_hs_delay / _hs_pending_rank / _burst_*`，重开不会残留上一局的爆炸。
+
+**（3）验证**
+
+`--item-test` 末尾（改成先演爆闪再亮榜页的时序）：
+
+```
+[test] second crash -> state=3 burst=true hs_delay=0.42 hs_page=false gameover=false
+[test] burst 4th frame -> burst=true(dust 6) t=0.44
+[test] after burst -> hs_page=true gameover=false
+[test] after hs page -> hs_page=false gameover=true burst_over=true
+[test] done
+```
+
+四帧实拍（`--demo-burst` 撞死 + `--shot` 定点出图，间隔 0.075s）：
+`docs/screenshots/death_burst_frames.png`；单帧全景：`docs/screenshots/death_burst_ingame.png`。
+帧序为「小团白光 → 外扩 + 十字火花 → 碎点四散 → 残点淡出」，与 `die_01..04` 原图一致。
+
+**（4）新增调试开关**
+
+- `--demo-burst`：开局 1.0 s 后强制撞死（要配 `--auto-start`，否则还在 READY 态，`_on_crash()` 直接 return）。
+- `--shot-delay <秒>`：配合 `--shot`，默认 1.4 s，用来抓 0.075 s 级别的动画帧。
+- `--audio-test` / `--audio-set on|off`：打印/写入音频开关，验证持久化。
+
+**（5）遗留**
+
+- 爆闪每帧时长 0.075 s 是从「4 帧 + 整体约 0.3 s」推的，原版逐帧时序没实机数过；
+- `dust_*` 在反汇编里没找到调用点，这里当作「撞击点土块飞溅」处理，也可能是撞墙时墙体的碎屑；
+- 音效开关（`sfx`）目前只读了配置，还没有「主菜单音效试听那一项」去改它。
+
+### 20. 冲刺：按住同向键加速 + 三套蛇贴图轮播（2026-12-03）
+
+**（1）依据**
+
+用户实测口述：**按住与蛇当前朝向一致的方向键，蛇会加速，贴图也会变**；反向/侧向键不触发。
+资源侧的证据也对得上——`assets/sprite/` 里除了常态那套蛇，还有三套**同形状不同配色**的完整蛇身：
+
+| 套 | 头 | 身 | 拐角 | 尾 | 配色 |
+| --- | --- | --- | --- | --- | --- |
+| 常态 | `toubu normal_*` | `shenti1 normal_*` | `shenti1 turn_*` | `shewei normal_*` | 深绿 + 深绿描边 |
+| 1 | `1toubu normal_*` | `1shenti1 normal_*` | `1shenti1 turn_*` | `1shewei normal_*` | 淡黄绿 |
+| 2 | `2toubu normal_*` | `2shenti1 normal_*` | `2shenti1 turn_*` | `2shewei normal_*` | 纯白剪影 |
+| 3 | `3toubu normal_*` | `3shenti1 normal_*` | `3shenti1 turn_*` | `3shewei normal_*` | 青蓝 |
+
+这 48 张（3 套 × 4 部位 × 4 方向）此前一直没被任何脚本引用。原版看起来是**加速时按 3 帧轮播切换配色**。
+
+**（2）又一个底色坑**
+
+这三套贴图和 `die_*` / `dust_*` 一样是**黑底不透明**（常态那套早先已经处理过 alpha，所以对比之下才发现）。
+直接画会在蛇周围出现黑框（第一版截图就是这样）。处理成 `assets/sprite/dash/` 下的抠底副本
+（`r,g,b < 24` 一律置 alpha=0），原图不动；抠完最暗的保留像素是 `3toubu normal_s` 的 `(107,107,107)`，
+说明阈值 24 没有误伤蛇身。
+
+**（3）实现**
+
+`snake.gd`：
+
+- 新增 `dash / dash_time`，`update_dash(on, delta)` 每帧由 game 喂入；开关切换时 `dash_time` 清零，
+  冲刺永远从第 1 套开始（像"起步"）。
+- `_dash_set()`：`dash` 为假返回 `""`；为真按 `int(dash_time * DASH_FPS) % 3` 取 `"1"/"2"/"3"`，`DASH_FPS = 12`。
+- 取图统一走 `_tex(part, key)`：`part = head / body / corner / tail`，`key = s / x / y / z`。
+  常态命中文件头那几张 `preload` 的 const 表（零额外开销）；冲刺时按 `"1toubu normal_x.png"` 命名
+  从 `res://assets/sprite/dash/` **懒加载 + 缓存**，缺图会告警并退回常态那套。
+- 45° 转弯头 `toubu_turn_*` 只有一套（无 1/2/3 前缀），冲刺时继续用它——原版本身也没给这三套配转弯头。
+
+`game.gd`：
+
+- `DASH_FRAME_SCALE = 0.5`：冲刺时每格帧数打对折（12 帧/格 → 6 帧/格，0.200s → 0.100s）。
+- 下限复用 `ACTIVATOR_FRAMES`（2 帧/格），所以「冲刺 + 加速剂」不会叠出比加速剂还快的速度。
+- `_dash_key_held()`：拿 `snake.dir` 反查该按哪个 action，再用 `Input.is_action_pressed` 判"按住"；
+  只有 `GameState.state == PLAYING` 才算，暂停/开局前/死亡后自动回常速。
+- `_apply_speed()` 里加一层 `if _dashing: frames = max(ACTIVATOR_FRAMES, frames * 0.5)`，
+  和加速剂/胃药/通关重开共用同一个合成点，不需要额外清理。
+
+**（4）验证**
+
+`--dash-test`（步频 + 贴图）：
+
+```
+[dash] base frames=12 interval=0.200
+[dash] dashing interval=0.100 (expect 0.100)
+[dash] set=1 head_x=1toubu normal_x.png body_s=1shenti1 normal_s.png corner_s=1shenti1 turn_s.png tail_s=1shewei normal_s.png all_loaded=true
+[dash] set=2 head_x=2toubu normal_x.png ... all_loaded=true
+[dash] set=3 head_x=3toubu normal_x.png ... all_loaded=true
+[dash] dash+activator interval=0.033 (expect 0.033)
+[dash] release interval=0.200 head_x=toubu normal_x.png
+```
+
+`--dash-live`（真的按住/松开 action，验证条件判断）：
+
+```
+[dashlive] dir=(1, 0) start interval=0.200
+[dashlive] holding dashing=true  interval=0.100
+[dashlive] released dashing=false interval=0.200
+[dashlive] opposite dashing=false interval=0.200   # 反方向键不触发
+```
+
+注：headless 下 `Input.parse_input_event` 不会刷新 `is_action_pressed`，所以测试改用
+`Input.action_press/release` 直接改 action 状态。
+
+四套对照（正常 → 1 → 2 → 3）：`docs/screenshots/dash_snake_sets.png`；实战一帧：`dash_ingame.png`。
+
+**（5）新增调试开关**
+
+- `--dash-test` / `--dash-live`：上面的两套自检。
+- `--demo-dash N`（N=1..3）：把蛇钉在第 N 套冲刺贴图上并冻结画面出图。
+
+**（6）遗留 / 待实机核对**
+
+- **轮播顺序与帧率是推定的**：现在按 1→2→3 以 12fps 轮播。原版也可能只是"常态 ↔ 白"两帧闪，
+  或者三套分别对应三档速度；实机逐帧截图就能定论。
+- **加速倍率是推定的**：0.5 是「一档变速」的直觉值，原版 `+0x1C70` 具体被改成多少没读到
+  （`Activator` 那条是写 2，冲刺大概率不是直接写 2，否则和加速剂一样快就不合理了）。
+- 冲刺目前**没有体力/代价**，原版是否存在"跑久了强制降速"也未知。

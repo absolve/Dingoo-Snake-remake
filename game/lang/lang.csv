@@ -36,6 +36,7 @@ highscore.col_rank,RANK,名次
 highscore.col_score,SCORE,分数
 highscore.col_level,LEVEL,关卡
 highscore.empty,----------,----------
+highscore.map,Map,关卡
 highscore.new_record,NEW,新
 highscore.none,No records yet - play a round first,还没有记录，先玩一局吧
 highscore.back,Esc or B back to title,Esc 或 B 返回标题
@@ -79,3 +80,10 @@ item.hint_reviver,REVIVE CHANCE +1,获得一次复活机会
 item.hint_dream_passage,WARPED THROUGH THE DREAM,穿过了梦境通道
 item.hint_revived,REVIVED!,复活了！
 item.revive_left,REVIVE x%d,复活 %d
+pause.title,PAUSED,暂停
+pause.resume,RESUME,继续游戏
+pause.restart,RESTART,重新开始
+pause.to_title,EXIT TO TITLE,回标题
+pause.music_on,MUSIC: ON,音乐：开
+pause.music_off,MUSIC: OFF,音乐：关
+pause.save_exit,SAVE & EXIT,保存并退出
